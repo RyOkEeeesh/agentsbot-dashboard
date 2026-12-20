@@ -45,7 +45,8 @@ const VIEWPOINTS: Record<number, string> = {
 };
 
 export function viewpointLabel(viewpoint: number): string {
-  return [viewpoint, VIEWPOINTS[viewpoint]].filter(Boolean).join(' ');
+  const name = Object.hasOwn(VIEWPOINTS, viewpoint) ? VIEWPOINTS[viewpoint] : undefined;
+  return [viewpoint, name].filter(Boolean).join(' ');
 }
 
 const AGENTS: Record<string, string> = { claude: 'Claude', agy: 'agy（Claude から切り替え）' };

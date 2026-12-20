@@ -69,31 +69,34 @@ rsync -a --delete dist/ <Caddy のホスト>:/srv/agentsbot-dashboard/
 画面と API を同じホスト名に置く（API に CORS の設定がないため）。agentsbot の README の例に、静的ファイルの配信を足したもの。
 
 ```caddy
-@bots {
-    host bots.kaji.fyi
-    remote_ip private_ranges
-}
+@bots host bots.kaji.fyi
 handle @bots {
-    @reviewbotStatus path /api/reviewbot/status /api/reviewbot/status/events
-    handle @reviewbotStatus {
-        uri strip_prefix /api/reviewbot
-        reverse_proxy 192.168.0.203:8080
-    }
-    @fixbotStatus path /api/fixbot/status /api/fixbot/status/events
-    handle @fixbotStatus {
-        uri strip_prefix /api/fixbot
-        reverse_proxy 192.168.0.203:8081
+    @lan remote_ip private_ranges
+    handle @lan {
+        @reviewbotStatus path /api/reviewbot/status /api/reviewbot/status/events
+        handle @reviewbotStatus {
+            uri strip_prefix /api/reviewbot
+            reverse_proxy 192.168.0.203:8080
+        }
+        @fixbotStatus path /api/fixbot/status /api/fixbot/status/events
+        handle @fixbotStatus {
+            uri strip_prefix /api/fixbot
+            reverse_proxy 192.168.0.203:8081
+        }
+        handle {
+            root * /srv/agentsbot-dashboard
+            encode zstd gzip
+            header Cache-Control no-cache
+            file_server
+        }
     }
     handle {
-        root * /srv/agentsbot-dashboard
-        encode zstd gzip
-        header Cache-Control no-cache
-        file_server
+        abort
     }
 }
 ```
 
-- `remote_ip private_ranges` は必ず付ける。同じ Caddy が webhook を外から受けているので、DNS に出していなくても、ホスト名を指定すれば外から開けてしまう
+- `remote_ip private_ranges` の判定と、範囲外を `abort` する `handle` は必ず付ける。同じ Caddy が webhook を外から受けているので、DNS に出していなくても、ホスト名を指定すれば外から開けてしまう
   - Caddy の前に別のプロキシやトンネルがあると、外からの接続も家の中の IP に見えて効かない。その場合は、そちらでも `bots.kaji.fyi` を通さないようにする
 - DNS は、家の中だけで `bots.kaji.fyi` を Caddy のホストに向ける
 - HTTPS（HTTP/2）で配る。HTTP/1.1 だと、1 画面で SSE を 2 本使うので、同じブラウザで 4 枚以上開くと接続の上限（6 本）で止まる

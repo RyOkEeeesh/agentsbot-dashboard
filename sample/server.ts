@@ -35,6 +35,11 @@ export function sampleApi(req: IncomingMessage, res: ServerResponse, next: () =>
     return;
   }
   if (!events) {
+    // 何も届かない場面は、1 回だけの取得では時間切れとして返す
+    if (first === 'silent') {
+      res.writeHead(504).end();
+      return;
+    }
     res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(first));
     return;
   }

@@ -114,6 +114,8 @@ test('画面に戻ってきたら、待たずにつなぎ直し、古い接続�
 test('待っている間に画面へ戻っても、二重につながない', () => {
   FakeEventSource.last.reject();
   page.dispatchEvent(new Event('visibilitychange'));
+  // 届かないままだと初回のタイムアウトでつなぎ直すので、届かせてから待つ
+  FakeEventSource.last.send(snapshot);
   vi.advanceTimersByTime(60_000);
   expect(FakeEventSource.all).toHaveLength(2);
 });
@@ -128,6 +130,37 @@ test('壊れた内容は捨てて、つながりは保つ', () => {
   expect(onSnapshot).toHaveBeenCalledOnce();
 });
 
+test.each([
+  '123',
+  'true',
+  '"str"',
+  '[]',
+  JSON.stringify({ ...snapshot, running: null }),
+  JSON.stringify({ ...snapshot, waiting: {} }),
+  JSON.stringify({ ...snapshot, recent: 'x' }),
+])('形の違う内容 %s は捨てる', data => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  FakeEventSource.last.send(data);
+  expect(onSnapshot).not.toHaveBeenCalled();
+  expect(error).toHaveBeenCalledOnce();
+});
+
+test('画面が隠れたときは、つなぎ直さない', () => {
+  page.visibilityState = 'hidden';
+  page.dispatchEvent(new Event('visibilitychange'));
+  page.visibilityState = 'visible';
+  expect(FakeEventSource.all).toHaveLength(1);
+});
+
+test('差し替えた古い接続のイベントは無視する', () => {
+  const old = FakeEventSource.last;
+  page.dispatchEvent(new Event('visibilitychange'));
+  old.send(snapshot);
+  old.reject();
+  expect(onSnapshot).not.toHaveBeenCalled();
+  expect(onLost).not.toHaveBeenCalled();
+});
+
 test('止めたら、閉じてつなぎ直さない', () => {
   FakeEventSource.last.reject();
   stop();
@@ -136,11 +169,17 @@ test('止めたら、閉じてつなぎ直さない', () => {
   expect(FakeEventSource.all).toHaveLength(1);
 });
 
-test('つながったまま何も届かなければ、切れたものとして知らせる', () => {
+test('つながったまま何も届かなければ、切れたものとして知らせ、閉じてつなぎ直す', () => {
+  const old = FakeEventSource.last;
   vi.advanceTimersByTime(9_999);
   expect(onLost).not.toHaveBeenCalled();
   vi.advanceTimersByTime(1);
   expect(onLost).toHaveBeenCalledOnce();
+  expect(old.readyState).toBe(2);
+  old.send(snapshot);
+  expect(onSnapshot).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(2_000);
+  expect(FakeEventSource.all).toHaveLength(2);
   FakeEventSource.last.send(snapshot);
   expect(onSnapshot).toHaveBeenCalledOnce();
 });
