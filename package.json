@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "dev:sample": "SAMPLE=1 astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "lint": "oxlint",

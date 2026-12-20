@@ -1,5 +1,228 @@
-/* 順番がそのままカスケードの順になる（フォント → reset → 部品 → テーマ） */
+/* 順番がそのままカスケードの順になる（reset → 部品 → テーマ） */
 @import '@astryxdesign/theme-neutral/fonts.css';
 @import '@astryxdesign/core/reset.css';
 @import '@astryxdesign/core/astryx.css';
 @import '@astryxdesign/theme-neutral/theme.css';
+
+body {
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
+}
+
+/* list-style を消した一覧は Safari が一覧と読み上げないので、マークアップで role="list" を付ける */
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+.summaries,
+.bots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 32px;
+}
+
+.summary {
+  margin-top: 20px;
+  padding: 16px 0;
+  border-block: 1px solid var(--color-border-emphasized);
+}
+
+.summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.connection {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.counts {
+  display: flex;
+  gap: 40px;
+  margin-top: 8px;
+}
+
+.counts dt {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.counts dd {
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.counts small {
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.section-title {
+  margin: 32px 0 12px;
+}
+
+.running,
+.job {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.job-head,
+.waiting li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.elapsed {
+  text-align: end;
+}
+
+.elapsed,
+.nowrap {
+  white-space: nowrap;
+}
+
+.job-title {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+
+/* Astryx のリンクは本文と同じ色なので、下線でリンクだと分かるようにする */
+.job-title a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-emphasized);
+  text-underline-offset: 3px;
+}
+
+.tokens {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+
+.tokens span {
+  white-space: nowrap;
+}
+
+.note {
+  margin-bottom: 12px;
+}
+
+.bot {
+  display: flow-root;
+}
+
+.banner {
+  margin-bottom: 16px;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.findings {
+  display: grid;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.findings li,
+.reason {
+  overflow-wrap: anywhere;
+}
+
+.place {
+  font-family: var(--font-family-code);
+}
+
+.waiting li,
+.recent > li {
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.order {
+  min-width: 1.5em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.recent > li {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr) auto;
+  gap: 4px 24px;
+}
+
+.recent-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.recent-numbers {
+  text-align: end;
+}
+
+.reason {
+  margin-top: 6px;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--color-border-emphasized);
+}
+
+@media (max-width: 860px) {
+  .page {
+    padding: 20px 16px 48px;
+  }
+
+  .summaries {
+    gap: 0 20px;
+  }
+
+  .counts {
+    gap: 24px;
+  }
+
+  .bots,
+  .recent > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .recent-result {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+
+  .recent-numbers {
+    text-align: start;
+  }
+}
