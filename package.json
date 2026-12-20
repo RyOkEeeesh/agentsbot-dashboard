@@ -7,6 +7,7 @@
     "dev": "astro dev",
     "dev:sample": "SAMPLE=1 astro dev",
     "build": "astro build",
+    "deploy:edge": "sh scripts/deploy.sh",
     "preview": "astro preview",
     "lint": "oxlint",
     "format": "oxfmt",
