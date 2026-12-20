@@ -1,0 +1,5 @@
+# fixbot が修正を push する前に走らせる確認（agentsbot の README「push 前の確認」）
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm typecheck
+pnpm lint
+pnpm test

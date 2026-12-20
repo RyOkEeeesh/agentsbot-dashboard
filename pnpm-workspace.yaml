@@ -1,0 +1,16 @@
+packageExtensions:
+  '@astrojs/astro2tsx':
+    dependencies:
+      '@emnapi/runtime': '1.11.3'
+
+allowBuilds:
+  # 案内を表示するだけの postinstall なので要らない
+  '@astryxdesign/core': false
+  sharp: true
+# 公開から 3 日（分で指定）たった版だけを入れる
+minimumReleaseAge: 4320
+# 以前の版より信頼の度合いが下がった版を拒否する
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  # @types/node が使う。kakebo と同じ理由で許可する
+  - undici-types@6.21.0
