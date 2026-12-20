@@ -59,20 +59,26 @@ pnpm test
 
 ```sh
 pnpm build
-rsync -a --delete dist/ <Caddy のホスト>:/srv/agentsbot-dashboard/
+tar -C dist -cz . | ssh root@<Caddy のホスト> 'mkdir -p /srv/agentsbot-dashboard && tar -C /srv/agentsbot-dashboard -xz --no-same-owner'
 ```
 
-`dist/` は静的ファイルだけなので、Node.js は要らない。
+`dist/` は静的ファイルだけなので、Caddy のホストに Node.js は要らず、Caddy の再読み込みも要らない。前の版の `_astro/` のファイルは残るが、表示には影響しない。
 
 ### Caddy
 
 画面と API を同じホスト名に置く（API に CORS の設定がないため）。agentsbot の README の例に、静的ファイルの配信を足したもの。
 
 ```caddy
-@bots host bots.kaji.fyi
-handle @bots {
-    @lan remote_ip private_ranges
-    handle @lan {
+*.kaji.fyi {
+    # tls などは省略
+
+    @outside not remote_ip 192.168.0.0/24 100.64.0.0/10
+    handle @outside {
+        abort
+    }
+
+    @bots host bots.kaji.fyi
+    handle @bots {
         @reviewbotStatus path /api/reviewbot/status /api/reviewbot/status/events
         handle @reviewbotStatus {
             uri strip_prefix /api/reviewbot
@@ -90,14 +96,14 @@ handle @bots {
             file_server
         }
     }
-    handle {
-        abort
-    }
 }
 ```
 
-- `remote_ip private_ranges` の判定と、範囲外を `abort` する `handle` は必ず付ける。同じ Caddy が webhook を外から受けているので、DNS に出していなくても、ホスト名を指定すれば外から開けてしまう
-  - Caddy の前に別のプロキシやトンネルがあると、外からの接続も家の中の IP に見えて効かない。その場合は、そちらでも `bots.kaji.fyi` を通さないようにする
+- `@outside` は必ず残し、ほかの `handle` より上に置く。private リポジトリの指摘が出る画面で、ログインもないので、外からの接続を切っているのはここだけ。`private_ranges` は 100.64.0.0/10（Tailscale などが使う範囲）を含まないので、置き換えには使わない（並べて書くことはできるが、許可する範囲は広がる）
+  - `handle` は 1 つだけが実行される。path で絞った `handle` は、下に書いても先に評価されることがあるので、`@outside` と同じ階層には足さず、`handle @bots` の中に足す
+  - 100.64.0.0/10 は Tailscale のほか CGNAT などでも使う共有アドレス。tailnet の端末（共有した相手のものを含む）からログインなしで見えるので、見せる端末は Tailscale の ACL で絞る
+  - 許可しているのは IPv4 だけで、IPv6 の接続は切れる。Tailscale の IPv6 で使うなら `fd7a:115c:a1e0::/48` を足す
+  - Caddy の前に別のプロキシやトンネルを置くと、外からの接続も家の中の IP に見えて効かない。その場合は、そちらでも `bots.kaji.fyi` を通さないようにする
 - DNS は、家の中だけで `bots.kaji.fyi` を Caddy のホストに向ける
 - HTTPS（HTTP/2）で配る。HTTP/1.1 だと、1 画面で SSE を 2 本使うので、同じブラウザで 4 枚以上開くと接続の上限（6 本）で止まる
 
