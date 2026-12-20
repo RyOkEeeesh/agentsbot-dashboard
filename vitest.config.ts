@@ -4,5 +4,5 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   resolve: { alias: { '@': path.join(import.meta.dirname, 'src') } },
-  test: { include: ['src/**/*.test.{ts,tsx}'], passWithNoTests: true },
+  test: { include: ['src/**/*.test.{ts,tsx}'] },
 });
