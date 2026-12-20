@@ -58,10 +58,10 @@ pnpm test
 ## ビルドと配り方
 
 ```sh
-pnpm run deploy
+pnpm deploy:edge
 ```
 
-ビルドして、Caddy のホスト（192.168.0.201）の `/srv/agentsbot-dashboard` に SSH（root）で送る。ビルドに失敗したら送らない。`pnpm deploy` は pnpm 自身の別のコマンドなので、`run` は省けない。
+ビルドして、Caddy のホスト（192.168.0.201）の `/srv/agentsbot-dashboard` に SSH（root）で送る。ビルドや `dist/` の圧縮に失敗したら送らない。接続先は環境変数 `DEPLOY_HOST`（既定は `root@192.168.0.201`）で差し替えられる。
 
 いま手元にあるコードがそのまま出るので、ふだんは `main` を最新にしてから実行する。
 
