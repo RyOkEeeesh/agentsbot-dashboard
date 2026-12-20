@@ -7,6 +7,7 @@
     "dev": "astro dev",
     "dev:sample": "SAMPLE=1 astro dev",
     "build": "astro build",
+    "deploy": "pnpm build && tar -C dist -cz . | ssh root@192.168.0.201 'mkdir -p /srv/agentsbot-dashboard && tar -C /srv/agentsbot-dashboard -xz --no-same-owner'",
     "preview": "astro preview",
     "lint": "oxlint",
     "format": "oxfmt",

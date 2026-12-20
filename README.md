@@ -58,9 +58,12 @@ pnpm test
 ## ビルドと配り方
 
 ```sh
-pnpm build
-tar -C dist -cz . | ssh root@<Caddy のホスト> 'mkdir -p /srv/agentsbot-dashboard && tar -C /srv/agentsbot-dashboard -xz --no-same-owner'
+pnpm run deploy
 ```
+
+ビルドして、Caddy のホスト（192.168.0.201）の `/srv/agentsbot-dashboard` に SSH（root）で送る。ビルドに失敗したら送らない。`pnpm deploy` は pnpm 自身の別のコマンドなので、`run` は省けない。
+
+いま手元にあるコードがそのまま出るので、ふだんは `main` を最新にしてから実行する。
 
 `dist/` は静的ファイルだけなので、Caddy のホストに Node.js は要らず、Caddy の再読み込みも要らない。前の版の `_astro/` のファイルは残るが、表示には影響しない。
 
